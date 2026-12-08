@@ -1,0 +1,43 @@
+name: Render Chhotrish Video
+
+on:
+  workflow_dispatch:
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Organize project folders
+        run: |
+          mkdir -p src/ui src/layers src/data src/map public scripts
+          mv anim.ts Icons.tsx AnimatedText.tsx src/ui/ 2>/dev/null || true
+          mv ScreenOverlay.tsx GeoOverlay.tsx Panels.tsx src/layers/ 2>/dev/null || true
+          mv geo.json src/data/ 2>/dev/null || true
+          mv camera.ts BaseMap.tsx src/map/ 2>/dev/null || true
+          mv MapVideo.tsx index.ts config.ts math.ts fonts.ts Root.tsx src/ 2>/dev/null || true
+          mv voice.mp3 voiceover.srt public/ 2>/dev/null || true
+          mv fetch-data.mjs scripts/ 2>/dev/null || true
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Install Remotion Browser
+        run: npx remotion browser ensure
+
+      - name: Render Video
+        run: npm run render
+
+      - name: Upload Rendered Video
+        uses: actions/upload-artifact@v4
+        with:
+          name: chhotrish-video
+          path: out/
+          
