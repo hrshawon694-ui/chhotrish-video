@@ -11,6 +11,7 @@ if (process.argv.includes('--if-missing')) {
 }
 const BASE = 'https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/';
 const get = async (f) => {
+  if (process.env.NE_DIR) return JSON.parse(fs.readFileSync(process.env.NE_DIR + '/' + f, 'utf8'));
   const r = await fetch(BASE + f);
   if (!r.ok) throw new Error(f + ' ' + r.status);
   return r.json();
@@ -19,6 +20,12 @@ const get = async (f) => {
 // Ramer–Douglas–Peucker
 const rdp = (pts, tol) => {
   if (pts.length < 3) return pts;
+  const n = pts.length;
+  if (pts[0][0] === pts[n - 1][0] && pts[0][1] === pts[n - 1][1]) {
+    // বন্ধ রিং: মাঝখানে ভাগ করে দুই অংশ আলাদা সরল করি (নইলে সব বাদ পড়ত)
+    const mid = n >> 1;
+    return rdp(pts.slice(0, mid + 1), tol).concat(rdp(pts.slice(mid), tol).slice(1));
+  }
   const keep = new Uint8Array(pts.length);
   keep[0] = keep[pts.length - 1] = 1;
   const st = [[0, pts.length - 1]];
@@ -49,7 +56,7 @@ const main = async () => {
   const [c50, c10, a1] = await Promise.all([
     get('ne_50m_admin_0_countries.geojson'),
     get('ne_10m_admin_0_countries.geojson'),
-    get('ne_50m_admin_1_states_provinces.geojson'),
+    get('ne_10m_admin_1_states_provinces.geojson'),
   ]);
   const code = (f) => f.properties.ADM0_A3 || f.properties.ISO_A3;
   const countries = {};
@@ -65,9 +72,9 @@ const main = async () => {
   const regions = {WB: [], PUNJAB_IN: [], PUNJAB_PK: []};
   for (const f of a1.features) {
     const p = f.properties;
-    if (p.adm0_a3 === 'IND' && p.name === 'West Bengal') regions.WB.push(...polysOf(f.geometry, 0.004));
-    if (p.adm0_a3 === 'IND' && p.name === 'Punjab') regions.PUNJAB_IN.push(...polysOf(f.geometry, 0.004));
-    if (p.adm0_a3 === 'PAK' && p.name === 'Punjab') regions.PUNJAB_PK.push(...polysOf(f.geometry, 0.004));
+    if (p.adm0_a3 === 'IND' && p.name === 'West Bengal') regions.WB.push(...polysOf(f.geometry, 0.01));
+    if (p.adm0_a3 === 'IND' && p.name === 'Punjab') regions.PUNJAB_IN.push(...polysOf(f.geometry, 0.01));
+    if (p.adm0_a3 === 'PAK' && p.name === 'Punjab') regions.PUNJAB_PK.push(...polysOf(f.geometry, 0.01));
   }
   // বাংলাদেশের রিং-এর যে অংশ ভারতের সীমানার গা ঘেঁষে = ভারত–বাংলাদেশ সীমান্ত (র‍্যাডক্লিফ রেখা)
   const indSegs = [];
