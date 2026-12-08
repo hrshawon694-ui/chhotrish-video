@@ -1,0 +1,27 @@
+{
+  "name": "chhotrish-diner-dag",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ছত্রিশ দিনের দাগ — Remotion ম্যাপ অ্যানিমেশন (9:16, 1080x1920, 30fps)",
+  "scripts": {
+    "data": "node scripts/fetch-data.mjs",
+    "prestudio": "node scripts/fetch-data.mjs --if-missing",
+    "prerender": "node scripts/fetch-data.mjs --if-missing",
+    "prerender:preview": "node scripts/fetch-data.mjs --if-missing",
+    "studio": "remotion studio src/index.ts",
+    "render": "remotion render src/index.ts Main out/video.mp4 --codec=h264",
+    "render:preview": "remotion render src/index.ts Main out/preview.mp4 --codec=h264 --frames=0-299",
+    "storyboard": "node scripts/storyboard.ts"
+  },
+  "dependencies": {
+    "@remotion/cli": "^4.0.0",
+    "@remotion/google-fonts": "^4.0.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "remotion": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.0",
+    "typescript": "^5.4.0"
+  }
+}
